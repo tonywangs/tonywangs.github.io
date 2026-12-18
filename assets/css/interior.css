@@ -252,13 +252,7 @@ a:focus-visible {
   line-height: 1.36;
 }
 
-#readingList > p:not(:has(> b:only-child))::before {
-  top: 0.94rem;
-  left: 4px;
-}
-
-#writingList > p:not(:has(> i:only-child))::before,
-#readingList > p:not(:has(> b:only-child))::before {
+#writingList > p:not(:has(> i:only-child))::before {
   position: absolute;
   top: 1.26rem;
   left: 5px;
@@ -272,15 +266,13 @@ a:focus-visible {
   transition: opacity 170ms ease, transform 170ms ease;
 }
 
-#writingList > p:not(:has(> i:only-child)):hover,
-#readingList > p:not(:has(> b:only-child)):hover {
+#writingList > p:not(:has(> i:only-child)):hover {
   border-color: transparent;
   background: var(--accent-wash);
   transform: translateX(3px);
 }
 
-#writingList > p:not(:has(> i:only-child)):hover::before,
-#readingList > p:not(:has(> b:only-child)):hover::before {
+#writingList > p:not(:has(> i:only-child)):hover::before {
   opacity: 1;
   transform: scale(1);
 }
