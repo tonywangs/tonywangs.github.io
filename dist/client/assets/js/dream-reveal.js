@@ -81,14 +81,35 @@
     );
   };
 
+  const film = document.createElement('video');
+  film.loop = film.muted = film.playsInline = true;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const refreshFilm = () => {
+    if (film.paused || motion.matches) return;
+    if (width && height) drawReality();
+    film.requestVideoFrameCallback(refreshFilm);
+  };
+  if (film.requestVideoFrameCallback && !motion.matches) {
+    film.src = 'images/shore-film.mp4';
+    film.addEventListener('playing', refreshFilm, { once: true });
+    film.play().catch(() => {});
+  }
+
   const drawReality = () => {
     outputContext.save();
     outputContext.setTransform(ratio, 0, 0, ratio, 0, 0);
     outputContext.clearRect(0, 0, width, height);
     outputContext.globalCompositeOperation = "source-over";
-    drawImageCover(outputContext, reality, width, height);
+    const moving = !motion.matches && film.readyState >= 2;
+    const half = film.videoHeight / 2;
+    if (moving) outputContext.drawImage(film, 0, 0, film.videoWidth, half, 0, 0, width, height);
+    else drawImageCover(outputContext, reality, width, height);
     outputContext.globalCompositeOperation = "destination-out";
     outputContext.drawImage(maskCanvas, 0, 0, width, height);
+    if (moving) {
+      outputContext.globalCompositeOperation = 'destination-over';
+      outputContext.drawImage(film, 0, half, film.videoWidth, half, 0, 0, width, height);
+    }
     outputContext.restore();
   };
 

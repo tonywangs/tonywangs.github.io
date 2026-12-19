@@ -10,7 +10,7 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const items = [
-    ...document.querySelectorAll(".project-post, #readingList > p, #writingList > p"),
+    ...document.querySelectorAll(".project-post, #writingList > p"),
   ];
 
   if (!("IntersectionObserver" in window)) return;
