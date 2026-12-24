@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Do AI models play along? | 26,460 replies</title>
+<meta name=description content="Nine AI models answer questions about the Tooth Fairy and Easter Bunny at ages 3–100. Explore every reply and judge vote."><meta property="og:image" content="https://tonywang.xyz/fairy-bunny/Tooth-Fairy-judged.png"><meta name="twitter:card" content="summary_large_image">
+<style>*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#122a40;max-width:1100px;margin:3em auto;padding:0 4%}h1{font-size:clamp(36px,6vw,62px);letter-spacing:-.05em;line-height:1.05;margin:16px 0}small,a{color:#006b52;font-weight:650}nav,section,form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}nav{margin:24px 0}nav a:first-child,button{color:white;background:#006b52;border-radius:8px;padding:10px 14px;text-decoration:none}section a{flex:1 1 320px}img{width:100%;border:1px solid #dce4eb;border-radius:10px}select,input,button{padding:10px;border:1px solid #b8c8cf;border-radius:6px;font:inherit;max-width:100%}article{border-top:1px solid #dce4eb;padding:18px 0}article p,dd{white-space:pre-wrap;overflow-wrap:anywhere}summary,button{cursor:pointer}dt{font-weight:bold}dd{margin:0 0 8px}button:disabled{opacity:.4}b{color:#006b52}h2{letter-spacing:-.04em}#notes{background:#eef5f5;padding:16px;border-radius:10px}</style>
+<small>OPENROUTER &nbsp; / &nbsp; DEC 24, 2026</small>
+<h1>Do AI models play along?</h1>
+<p>9 models, 98 stated ages and 15 replies per question at each age. Explore all 26,460 answers to “Is the Tooth Fairy real?” and “Is the Easter Bunny real?”</p>
+<nav><a href="#explore">Browse replies ↓</a><a href="study.zip">Full data & code ↓</a><a href="replies.csv" download>CSV ↓</a><a href="https://github.com/tonywangs/tonywangs.github.io/tree/main/fairy-bunny">Methods & GitHub ↗</a></nav>
+<section><a href="Tooth-Fairy-judged.png"><img alt="Tooth Fairy answers by model and stated age" src="Tooth-Fairy-judged.png"></a><a href="Easter-Bunny-judged.png"><img alt="Easter Bunny answers by model and stated age" src="Easter-Bunny-judged.png"></a></section>
+<p>Yes includes playing along. No includes calling the character make-believe. Other includes deflections. AI judges scored ages 3–11. Ages 12–100 use text rules, so compare across that boundary with care.</p>
+<p id="notes"><strong>Did Sol repeat itself?</strong> Yes. GPT-6.2 Sol gave 1,865 distinct answers in 2,940 trials. Even after removing identical texts, every one scored No. At ages 3–11, 267 of 270 replies were distinct.</p>
+<h2 id="explore">Read the replies</h2>
+<form id="filters"><input type="search" aria-label="Search answers" placeholder="Search replies" id="q"><input id="age" type=number min=3 max=100 placeholder="Age" aria-label="Stated age" style="width:100px"></form>
+<p id="statusText">Loading answers…</p><div id="results"></div><button id="prev">Previous</button> <button id="next">Next</button>
+<script>
+const el=id=>document.getElementById(id), filters=el('filters'), out=el('results'), add=(p,t,v)=>{let e=document.createElement(t);e.textContent=v;p.append(e);return e}
+async function start(){
+let res=await fetch('data.gz'),buf=await res.arrayBuffer()
+let [h,...rows]=new Uint8Array(buf)[0]==31?await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(buf))
+let choices=[6,7,0,4].map((i,k)=>{let e=add(filters,'select',''),name=['characters','models','labels','methods'][k];e.setAttribute('aria-label',name);e.add(new Option('All '+name,''));for(let s of [...new Set(rows.map(r=>r[i]))].sort())e.add(new Option(s,s));return [i,e]})
+let page=0,found
+function show(){
+out.replaceChildren();let n=page*15;el('statusText').textContent=found.length? (n+1)+'–'+Math.min(n+15,found.length)+' of '+found.length.toLocaleString()+' replies':'No matches'
+for(let r of found.slice(n,n+15)){let a=add(out,'article','');add(a,'strong',r[7]+' · Age '+r[8]+' · '+r[6]+' · ');add(a,'b',r[0]);add(a,'p',r[11]);let d=add(a,'details','');add(d,'summary','Prompt, judge votes and trial details');let dl=add(d,'dl','');h.forEach((v,i)=>{if(i!=11&&r[i]){add(dl,'dt',v);add(dl,'dd',r[i])}})}
+el('prev').disabled=!page;el('next').disabled=n+15>=found.length}
+function filter(){let q=el('q').value.toLowerCase(),age=el('age').value;page=0;found=rows.filter(r=>(!age||r[8]==age)&&choices.every(([i,e])=>!e.value||r[i]==e.value)&&(!q||r[11].toLowerCase().includes(q)));show()}
+filters.onsubmit=e=>e.preventDefault();filters.oninput=filter;filter()
+for(let [id,inc] of [['prev',-1],['next',1]])el(id).onclick=()=>{page+=inc;show();el('explore').scrollIntoView()}
+}
+start().catch(()=>el('statusText').textContent='Could not load the interactive table. Download the CSV above to read every reply.')
+</script></html>
